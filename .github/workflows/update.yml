@@ -9,7 +9,7 @@
 name: update
 on:
   schedule:
-    - cron: "47 9 * * 2,3"   # Tuesday and Wednesday 09:47 UTC; the EIA publishes on Monday evening, or on Tuesday after a holiday
+    - cron: "47 20 * * 2,3"   # Tuesday and Wednesday 20:47 UTC; the EIA publishes on Tuesday about 10:00 Eastern, or on Wednesday after a holiday
   workflow_dispatch:
 permissions:
   contents: write

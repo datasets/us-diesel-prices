@@ -1,7 +1,7 @@
 {
   "name": "us-diesel-prices",
   "title": "US Diesel Prices by Region, Weekly",
-  "description": "US diesel averaged a record $6.53 a gallon on 21 September 2026, and $8.25 in California. After inflation, 2008 was still dearer. Pump prices every week since 1994, by region.",
+  "description": "US diesel averaged a record $6.53 a gallon on 21 September 2026, and $8.25 in California. After inflation, 2008 and June 2022 were dearer. Pump prices every week since 1994, by region.",
   "keywords": [
     "diesel prices",
     "diesel price history",
@@ -60,7 +60,7 @@
           {
             "name": "united_states",
             "type": "number",
-            "description": "United States, average."
+            "description": "United States, average of the 48 adjoining states and Washington DC."
           },
           {
             "name": "east_coast",
@@ -85,7 +85,7 @@
           {
             "name": "midwest",
             "type": "number",
-            "description": "Midwest."
+            "description": "Midwest: Ohio to the Dakotas, south to Oklahoma and Tennessee."
           },
           {
             "name": "gulf_coast",
@@ -95,12 +95,12 @@
           {
             "name": "rocky_mountain",
             "type": "number",
-            "description": "Rocky Mountain states."
+            "description": "Rocky Mountains: Montana, Idaho, Wyoming, Utah and Colorado."
           },
           {
             "name": "west_coast",
             "type": "number",
-            "description": "West Coast, with Alaska, Hawaii, Arizona and Nevada."
+            "description": "West Coast: Washington, Oregon, California, Nevada and Arizona."
           },
           {
             "name": "california",
@@ -120,7 +120,7 @@
     {
       "name": "us",
       "title": "US diesel hit a record $6.53 a gallon in September 2026",
-      "description": "Average pump price of diesel each week since March 1994, dollars a gallon, taxes included, not adjusted for inflation. It was $3.48 on 5 January 2026 and $4.79 on 21 December. In November 2026 money, the price of mid-July 2008 would be $7.28.",
+      "description": "Average pump price of diesel each week since March 1994, dollars a gallon, taxes included, not adjusted for inflation. It was $3.48 on 5 January 2026 and $4.79 on 21 December. In November 2026 money, the price of mid-July 2008 would be $7.28, and that of 20 June 2022 $6.59.",
       "resources": [
         "weekly"
       ],
@@ -417,7 +417,7 @@
     {
       "name": "california",
       "title": "California drivers paid $8.25 a gallon for diesel in September 2026, $2.07 more than on the Gulf Coast",
-      "description": "Average pump price of diesel each week since January 2024, dollars a gallon, taxes included. On 21 December 2026 the gap was $1.86.",
+      "description": "Average pump price of diesel each week since January 2024, dollars a gallon, taxes included. The gap was widest on 19 October 2026, at $2.34.",
       "resources": [
         "weekly"
       ],

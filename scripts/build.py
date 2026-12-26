@@ -51,6 +51,9 @@ if live: assert (datetime.date.today() - day(weeks[-1])).days <= 16, ('source ha
 f = ROOT / 'data' / 'weekly.csv'
 old = {r['week']: r for r in csv.DictReader(open(f))} if f.exists() else {}
 assert not set(old) - set(weeks) and sum(old[r['week']] != r for r in rows if r['week'] in old) <= 4, 'published weeks gone or rewritten'
+for r in rows:
+    o = old.get(r['week'])
+    if o: assert all(o[c] == r[c] or abs(float(r[c]) / float(o[c]) - 1) < .05 for c in AREAS), ('published price changed a lot', r['week'])
 for a, b in zip(rows, rows[1:]):
     if old and old.get(b['week']) != b:
         for c in AREAS: assert not a[c] or .75 < float(b[c]) / float(a[c]) < 1.35, ('jump', b['week'], c, a[c], b[c])
