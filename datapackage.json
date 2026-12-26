@@ -1,0 +1,663 @@
+{
+  "name": "us-diesel-prices",
+  "title": "US Diesel Prices by Region, Weekly",
+  "description": "US diesel averaged a record $6.53 a gallon on 21 September 2026, and $8.25 in California. After inflation, 2008 was still dearer. Pump prices every week since 1994, by region.",
+  "keywords": [
+    "diesel prices",
+    "diesel price history",
+    "US diesel price by region",
+    "California diesel price",
+    "average diesel price",
+    "trucking fuel cost",
+    "EIA diesel price"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: Gasoline and Diesel Fuel Update",
+      "path": "https://www.eia.gov/petroleum/gasdiesel/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "maxLagDays": 21,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "weekly": {
+          "key": "week",
+          "dateField": "week",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "weekly",
+      "path": "data/weekly.csv",
+      "title": "Average price of diesel at the pump, US dollars a gallon, taxes included",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "week"
+        ],
+        "fields": [
+          {
+            "name": "week",
+            "type": "date",
+            "description": "Monday of the week. Prices are for that day."
+          },
+          {
+            "name": "united_states",
+            "type": "number",
+            "description": "United States, average."
+          },
+          {
+            "name": "east_coast",
+            "type": "number",
+            "description": "East Coast."
+          },
+          {
+            "name": "new_england",
+            "type": "number",
+            "description": "New England, part of the East Coast. From May 1997."
+          },
+          {
+            "name": "central_atlantic",
+            "type": "number",
+            "description": "Central Atlantic, New York to Delaware and Maryland, part of the East Coast. From May 1997."
+          },
+          {
+            "name": "lower_atlantic",
+            "type": "number",
+            "description": "Lower Atlantic, Virginia to Florida and West Virginia, part of the East Coast. From May 1997."
+          },
+          {
+            "name": "midwest",
+            "type": "number",
+            "description": "Midwest."
+          },
+          {
+            "name": "gulf_coast",
+            "type": "number",
+            "description": "Gulf Coast, Texas to Alabama, with Arkansas and New Mexico."
+          },
+          {
+            "name": "rocky_mountain",
+            "type": "number",
+            "description": "Rocky Mountain states."
+          },
+          {
+            "name": "west_coast",
+            "type": "number",
+            "description": "West Coast, with Alaska, Hawaii, Arizona and Nevada."
+          },
+          {
+            "name": "california",
+            "type": "number",
+            "description": "California. From July 1995."
+          },
+          {
+            "name": "west_coast_without_california",
+            "type": "number",
+            "description": "West Coast without California. From December 2011."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "us",
+      "title": "US diesel hit a record $6.53 a gallon in September 2026",
+      "description": "Average pump price of diesel each week since March 1994, dollars a gallon, taxes included, not adjusted for inflation. It was $3.48 on 5 January 2026 and $4.79 on 21 December. In November 2026 money, the price of mid-July 2008 would be $7.28.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "calculate": "toNumber(datum.united_states)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week of",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "US average",
+                  "format": "$.2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-09-21'"
+              },
+              {
+                "calculate": "toNumber(datum.united_states)",
+                "as": "v"
+              },
+              {
+                "calculate": "'September 2026: $6.53'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -6,
+              "dy": -4
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2022-06-20'"
+              },
+              {
+                "calculate": "toNumber(datum.united_states)",
+                "as": "v"
+              },
+              {
+                "calculate": "'2022: $5.81'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": -8,
+              "dy": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2008-07-14'"
+              },
+              {
+                "calculate": "toNumber(datum.united_states)",
+                "as": "v"
+              },
+              {
+                "calculate": "'2008: $4.76'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": -8,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.united_states)",
+                "as": "v"
+              },
+              {
+                "calculate": "'$' + format(datum.v,'.2f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "california",
+      "title": "California drivers paid $8.25 a gallon for diesel in September 2026, $2.07 more than on the Gulf Coast",
+      "description": "Average pump price of diesel each week since January 2024, dollars a gallon, taxes included. On 21 December 2026 the gap was $1.86.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2024-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "calculate": "toNumber(datum.gulf_coast)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": "year",
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week of",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Gulf Coast",
+                  "format": "$.2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "calculate": "toNumber(datum.california)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": "year",
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week of",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "California",
+                  "format": "$.2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.california)",
+                "as": "v"
+              },
+              {
+                "calculate": "'California $' + format(datum.v,'.2f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": "year",
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.gulf_coast)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Gulf Coast $' + format(datum.v,'.2f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": "year",
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars a gallon, with taxes",
+                  "tickCount": 6,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
